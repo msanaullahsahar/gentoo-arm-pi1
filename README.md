@@ -1,7 +1,6 @@
-# Gentoo ARMv6 OpenRC Raspberry Pi image builder (experimental)
+# Gentoo ARMv6 OpenRC Raspberry Pi image builder
 
-Targets Raspberry Pi 1 Model B+ and Raspberry Pi Zero W. Creates a 6 GiB
-MBR image with 256 MiB FAT32 boot partition and ext4 root partition.
+Targets Raspberry Pi 1 Model B+. Creates a 6 GiB MBR image with 256 MiB FAT32 boot partition and ext4 root partition.
 
 ## Build
 
@@ -47,5 +46,4 @@ with an 8-63 character passphrase; it is not an enterprise Wi-Fi setup.
   packages with SHA256 verification; the actual binary is checked for size.
 - Raspberry Pi firmware and Gentoo Portage sources are currently mutable;
   pin source revisions before stable releases.
-- Build success does not guarantee boot, Wi-Fi, or Bluetooth on both models.
 - No credentials are embedded in the public GitHub image.
