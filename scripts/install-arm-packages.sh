@@ -8,7 +8,9 @@ ROOT=${1:?root filesystem required}
 chroot "$ROOT" /bin/bash -c 'echo "ARMv6 chroot execution OK"' || { echo "QEMU ARM binfmt execution failed" >&2; exit 1; }
 mkdir -p "$ROOT/etc/portage/package.use" "$ROOT/var/cache/distfiles" "$ROOT/var/cache/binpkgs" "$ROOT/run" "$ROOT/dev/pts"
 cat > "$ROOT/etc/portage/package.use/rpi-wifi" <<'USE'
-net-wireless/wpa_supplicant -gui -smartcard -wps -ap -p2p
+# Minimal WPA2-Personal support for Raspberry Pi ARMv6
+# Disable mesh because it requires AP support.
+net-wireless/wpa_supplicant -gui -smartcard -wps -ap -p2p -mesh
 USE
 # Preserve the existing Stage 3's ABI/profile and build conservatively.
 cat >> "$ROOT/etc/portage/make.conf" <<'MAKE'
