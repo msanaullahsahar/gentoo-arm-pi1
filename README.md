@@ -1,4 +1,4 @@
-# Gentoo ARMv6 OpenRC Raspberry Pi image builder
+# Gentoo ARMv6 OpenRC Raspberry Pi1 image builder
 
 Targets Raspberry Pi 1 Model B+. Creates a 6 GiB MBR image with 256 MiB FAT32 boot partition and ext4 root partition.
 
