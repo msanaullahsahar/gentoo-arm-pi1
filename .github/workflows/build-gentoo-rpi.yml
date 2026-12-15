@@ -1,0 +1,51 @@
+name: Build Gentoo ARMv6 Raspberry Pi image
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Register ARM QEMU binfmt
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm
+      - name: Validate scripts
+        run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
+          git rev-parse HEAD
+      - name: Build Docker environment
+        run: docker build -t gentoo-rpi-builder -f docker/Dockerfile .
+      - name: Build disk image (privileged loop mounts)
+        run: |
+          mkdir -p output
+          docker run --rm --privileged --network host \
+            -v "$PWD:/work" -w /work \
+            gentoo-rpi-builder scripts/build-image.sh
+      - name: Validate compressed artifact
+        run: |
+          xz -t output/*.img.xz
+          sha256sum output/*.img.xz | tee output/SHA256SUMS
+      - name: Upload image
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gentoo-RaspberryPi-ARMv6-OpenRC
+          path: |
+            output/*.img.xz
+            output/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish experimental GitHub prerelease
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="gentoo-armv6-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" output/*.img.xz output/SHA256SUMS \
+            --target "$GITHUB_SHA" \
+            --title "Gentoo ARMv6 OpenRC build ${GITHUB_RUN_NUMBER}" \
+            --notes "Experimental image for Raspberry Pi 1 B+ and Zero W. ARMv6 QEMU-built wireless tools; hardware validation required." \
+            --prerelease
