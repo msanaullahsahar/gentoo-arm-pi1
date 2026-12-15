@@ -51,9 +51,24 @@ curl -fLsS --retry 3 \
   'https://raw.githubusercontent.com/wkennington/linux-firmware/master/rtlwifi/rtl8188eufw.bin' \
   -o "$DEST/rtlwifi/rtl8188eufw.bin"
 [[ $(stat -c %s "$DEST/rtlwifi/rtl8188eufw.bin") -gt 4096 ]] || exit 1
-if [[ -n $(find "$DEST" -xtype l -print -quit) ]]; then
-  find "$DEST" -xtype l >&2
-  echo 'Dangling firmware symlinks' >&2
-  exit 1
+# Raspberry Pi OS firmware packages contain symlinks for many other Pi boards.
+# Some refer to firmware alternatives not shipped in these two packages.
+# Those unrelated links must not abort a Pi 1 B+ / Zero W image build.
+# Remove ONLY broken symlinks; retain valid links and all regular files.
+BROKEN=$(find "$DEST" -xtype l -print)
+if [[ -n "$BROKEN" ]]; then
+  echo 'Removing dangling symlinks from unrelated Raspberry Pi models:'
+  printf '%s\n' "$BROKEN"
+  find "$DEST" -xtype l -delete
 fi
+
+# The target Zero W links must still resolve to actual firmware.
+for f in \
+  "$DEST/brcm/brcmfmac43430-sdio.bin" \
+  "$DEST/brcm/brcmfmac43430-sdio.clm_blob"; do
+  [[ -s "$f" ]] || { echo "ERROR: target firmware broken: $f" >&2; exit 1; }
+done
+[[ -z $(find "$DEST" -xtype l -print -quit) ]] || {
+  echo 'ERROR: dangling firmware symlinks remain' >&2; exit 1;
+}
 printf 'Firmware validation OK\n'
