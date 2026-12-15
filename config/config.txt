@@ -1,0 +1,5 @@
+[all]
+enable_uart=1
+hdmi_force_hotplug=1
+disable_overscan=1
+gpu_mem=64
